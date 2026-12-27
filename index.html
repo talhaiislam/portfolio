@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070a13">
+<title>My Portfolio</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--mut:#8b93ad;--up:#2ee6a6;--down:#ff5c74;--gold:#e9c46a;--line:#ffffff14}
+body{font-family:system-ui,-apple-system,sans-serif;background:radial-gradient(1000px 500px at 100% -10%,#2a2266 0,transparent 60%),radial-gradient(700px 400px at -20% 20%,#0d3b4f 0,transparent 60%),#070a13;min-height:100vh;color:#f4f6ff;padding:18px 14px 110px;font-variant-numeric:tabular-nums}
+main{max-width:520px;margin:auto}
+.up{color:var(--up)}.down{color:var(--down)}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+h1{font-size:13px;letter-spacing:3px;color:var(--gold)}
+#status{font-size:11px;color:var(--mut);border:1px solid var(--line);border-radius:20px;padding:5px 10px}
+.hero,.coin{background:linear-gradient(145deg,#ffffff12,#ffffff05);border:1px solid var(--line);backdrop-filter:blur(14px)}
+.hero{border-radius:24px;padding:20px;box-shadow:0 20px 50px #0008,inset 0 1px #ffffff1c}
+.lbl{font-size:11px;color:var(--mut);letter-spacing:1px}
+#val{font-size:40px;font-weight:700;letter-spacing:-1px;margin:4px 0 8px}
+#pl{font-size:15px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;border-top:1px solid var(--line);padding-top:14px;gap:8px}
+.stats b{display:block;font-size:14px;margin-top:3px}
+#bar{display:flex;height:10px;border-radius:9px;overflow:hidden;margin:18px 2px 8px;gap:2px}
+#legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--mut);margin:0 2px 16px}
+#legend i{display:inline-block;width:8px;height:8px;border-radius:9px;margin-right:4px}
+.coin{width:100%;display:flex;align-items:center;gap:12px;border-radius:18px;padding:13px;margin-bottom:8px;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.coin:active{transform:scale(.98)}
+.ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;flex:none;color:#070a13}
+.mid{flex:1;min-width:0}
+.coin b{font-size:15px}
+.coin small{display:block;font-size:11px;color:var(--mut);margin-top:3px;white-space:nowrap}
+.coin small.up{color:var(--up)}.coin small.down{color:var(--down)}
+.r{text-align:right}
+#add{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));border:0;border-radius:30px;padding:15px 34px;font-weight:700;font-size:15px;color:#1a1304;background:linear-gradient(135deg,#f7dc92,#d4a13d);box-shadow:0 10px 30px #d4a13d55}
+dialog{margin:auto auto 0;width:100%;max-width:520px;border:1px solid var(--line);border-radius:24px 24px 0 0;background:#111628;color:inherit;padding:22px}
+dialog::backdrop{background:#000a;backdrop-filter:blur(3px)}
+label{display:block;font-size:12px;color:var(--mut);margin-top:12px}
+input{width:100%;margin-top:5px;padding:13px;border-radius:12px;border:1px solid var(--line);background:#070a13;color:#fff;font-size:16px}
+.btns{display:flex;gap:8px;margin-top:18px}
+.btns button{flex:1;padding:13px;border-radius:12px;border:1px solid var(--line);background:#ffffff0d;color:#fff;font-weight:600}
+.btns .ok{background:var(--gold);color:#1a1304;border:0}
+.btns .del{color:var(--down)}
+.ic{position:relative}
+.ic img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;background:#fff;object-fit:contain}
+.dh{display:flex;align-items:center;gap:12px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kv span{color:var(--mut)}
+.dl{display:flex;gap:8px;margin-top:14px}
+.dl button{flex:1;padding:13px;border-radius:14px;border:1px solid var(--line);background:#ffffff0d;color:var(--gold);font:600 13px system-ui}
+#err{color:var(--down);font-size:12px;margin-top:10px;min-height:14px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>◆ MY PORTFOLIO</h1><span id="status">Loading…</span></header>
+<section class="hero">
+<div class="lbl">TOTAL VALUE</div><div id="val">—</div><div id="pl"></div>
+<div class="stats">
+<div><span class="lbl">INVESTED</span><b id="inv">—</b></div>
+<div><span class="lbl">BEST</span><b id="best">—</b></div>
+<div><span class="lbl">WORST</span><b id="worst">—</b></div>
+</div>
+</section>
+<div id="bar"></div><div id="legend"></div>
+<div id="rows"></div>
+<div class="dl"><button id="png">⬇ Download image</button><button id="csv">⬇ Download CSV</button></div>
+</main>
+<button id="add">＋ Add coin</button>
+<dialog id="det"><div id="info"></div>
+<div class="btns"><button type="button" id="close">Close</button><button type="button" class="ok" id="edit">Edit / Remove</button></div></dialog>
+<dialog id="dlg">
+<form id="form">
+<h3 id="title">Add coin</h3>
+<label>Coin symbol (BNB, DOGE, ADA…)<input id="fs" required maxlength="12" autocapitalize="characters" autocomplete="off"></label>
+<label>Invested amount (USD)<input id="fc" type="number" step="any" min="0" required inputmode="decimal"></label>
+<label>Quantity (leave blank to calculate at current price)<input id="fq" type="number" step="any" min="0" inputmode="decimal"></label>
+<div id="err"></div>
+<div class="btns"><button type="button" id="del" class="del">Remove</button><button type="button" id="cancel">Cancel</button><button class="ok" id="save">Save</button></div>
+</form>
+</dialog>
+<script>
+const DEF=[["BTC",0.00255854,140],["ETH",0.0655344,105],["SOL",1.03509618,70],["XRP",43.69572455,40],["LINK",3.01610673,25],["AVAX",2.98938861,20],["SUI",30.36349205,20]];
+const KEY="portfolio-v1",API="https://data-api.binance.vision/api/v3/ticker/24hr";
+const C={BTC:"#f7931a",ETH:"#8c9eff",SOL:"#14f195",XRP:"#cfd6e6",LINK:"#4f7cff",AVAX:"#ff6b6b",SUI:"#6fd3ff"};
+const color=s=>C[s]||`hsl(${[...s].reduce((a,c)=>a*31+c.charCodeAt(0),7)%360} 80% 68%)`;
+const logos=s=>[`https://assets.coincap.io/assets/icons/${s.toLowerCase()}@2x.png`,`https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/128/color/${s.toLowerCase()}.png`];
+const TW={BTC:"bitcoin",ETH:"ethereum",SOL:"solana",XRP:"ripple",AVAX:"avalanchec",SUI:"sui"};
+const urls=s=>(TW[s]?[`https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/${TW[s]}/info/logo.png`]:s==="LINK"?["https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x514910771AF9Ca656af840dff83E8264EcF986CA/logo.png"]:[]).concat(logos(s));
+const icon=s=>`<span class="ic" style="background:${color(s)}">${s.slice(0,4)}<img alt="" src="${urls(s)[0]}" data-s="${s}" data-i="0" onerror="nextLogo(this)"></span>`;
+function nextLogo(i){const n=+i.dataset.i+1,u=urls(i.dataset.s)[n];if(u){i.dataset.i=n;i.src=u}else i.remove()}
+const $=id=>document.getElementById(id);
+const usd=n=>"$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const price=n=>n>=10?usd(n):"$"+n.toPrecision(4);
+const cls=n=>n<0?"down":"up";
+const money=n=>(n<0?"-":"+")+usd(Math.abs(n));
+const pct=n=>(n<0?"-":"+")+Math.abs(n).toFixed(2)+"%";
+let H=DEF,ticks={},busy=false,last=null,editing=null;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s))H=s}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(H))}catch(e){alert("Your browser could not save. Turn off private mode.")}};
+
+async function get(sym){
+  const r=await fetch(API+"?symbol="+sym+"USDT",{cache:"no-store",signal:AbortSignal.timeout(8000)});
+  if(!r.ok)throw new Error(r.status===400?sym+"USDT was not found on Binance Spot":"HTTP "+r.status);
+  return r.json();
+}
+async function load(){
+  if(busy)return;busy=true;
+  const res=await Promise.allSettled(H.map(h=>get(h[0])));
+  let fail=0;
+  res.forEach((r,i)=>{if(r.status==="fulfilled")ticks[r.value.symbol.slice(0,-4)]=r.value;else fail++});
+  if(!fail)last=new Date();
+  busy=false;
+  $("status").textContent=fail?"⚠ "+fail+" price(s) failed"+(last?" · showing old data":""):"● Live "+last.toLocaleTimeString("en-US");
+  $("status").className=fail?"down":"up";
+  render();
+}
+function render(){
+  const list=H.map(([s,q,c])=>{const t=ticks[s];if(!t)return{s,q,c};const p=+t.lastPrice,v=p*q;return{s,q,c,p,d:+t.priceChangePercent,v,g:v-c,gp:c?(v-c)/c*100:0}})
+    .sort((a,b)=>(b.v||0)-(a.v||0));
+  const ok=list.filter(x=>x.p!==undefined),full=ok.length===list.length;
+  const inv=list.reduce((a,x)=>a+x.c,0),val=ok.reduce((a,x)=>a+x.v,0),g=val-inv;
+  $("inv").textContent=usd(inv);
+  $("val").textContent=full?usd(val):"—";
+  $("pl").textContent=full&&inv?(g<0?"▼ ":"▲ ")+money(g)+" ("+pct(g/inv*100)+")":full?"":"All prices are needed for the total";
+  $("pl").className=full?cls(g):"down";
+  const by=[...ok].sort((a,b)=>b.gp-a.gp);
+  for(const [id,x] of [["best",by[0]],["worst",by[by.length-1]]]){
+    $(id).textContent=x?x.s+" "+pct(x.gp):"—";$(id).className=x?cls(x.g):""}
+  $("bar").innerHTML=ok.map(x=>`<span style="width:${x.v/val*100}%;background:${color(x.s)}"></span>`).join("");
+  $("legend").innerHTML=ok.map(x=>`<span><i style="background:${color(x.s)}"></i>${x.s} ${(x.v/val*100).toFixed(1)}%</span>`).join("");
+  const html=list.map(x=>`<button class="coin" data-s="${x.s}">${icon(x.s)}
+<span class="mid"><b>${x.s}</b><small>${x.p===undefined?"price unavailable":price(x.p)+` <span class="${cls(x.d)}">${pct(x.d)}</span>`}</small></span>
+<span class="r"><b>${x.p===undefined?"—":usd(x.v)}</b><small class="${x.p===undefined?"":cls(x.g)}">${x.p===undefined?"":money(x.g)+" · "+pct(x.gp)}</small></span></button>`).join("")
+  ||'<p class="lbl" style="text-align:center;padding:30px">Your portfolio is empty. Add a coin.</p>';
+  if(html!==shown){$("rows").innerHTML=html;shown=html}
+  if($("det").open)detail();
+}
+let viewing=null,shown="";
+function row(s){
+  const [,q,c]=H.find(h=>h[0]===s),t=ticks[s],p=t?+t.lastPrice:null;
+  return{s,q,c,avg:c/q,p,t,v:p===null?null:p*q,g:p===null?null:p*q-c};
+}
+function detail(){
+  const x=row(viewing),kv=(k,v,k2="")=>`<div class="kv"><span>${k}</span><b class="${k2}">${v}</b></div>`;
+  const live=x.p!==null,k=live?cls(x.g):"";
+  $("info").innerHTML=`<div class="dh">${icon(x.s)}<h3>${x.s} / USDT</h3></div>`
+   +kv("Average buy price",price(x.avg))
+   +kv("Current price",live?price(x.p):"—")
+   +kv("Price vs average",live?pct((x.p-x.avg)/x.avg*100):"—",k)
+   +kv("Quantity",+x.q.toFixed(8))
+   +kv("Invested",usd(x.c))
+   +kv("Current value",live?usd(x.v):"—")
+   +kv("Profit / Loss",live?money(x.g):"—",k)
+   +kv("24h high",live&&x.t.highPrice?price(+x.t.highPrice):"—")
+   +kv("24h low",live&&x.t.lowPrice?price(+x.t.lowPrice):"—");
+}
+function save(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+const today=()=>new Date().toLocaleDateString("en-CA");
+const ready=()=>H.length&&H.every(h=>ticks[h[0]])?true:(alert("Wait until all prices have loaded."),false);
+$("csv").onclick=()=>{
+  if(!ready())return;
+  const n=v=>+v.toFixed(8);
+  const lines=["Coin,Quantity,Average Buy Price,Current Price,Invested,Value,Profit/Loss,Profit/Loss %"]
+    .concat(H.map(h=>{const x=row(h[0]);return[x.s,n(x.q),n(x.avg),x.p,x.c,x.v.toFixed(2),x.g.toFixed(2),(x.g/x.c*100||0).toFixed(2)].join(",")}));
+  save(new Blob([lines.join("\n")],{type:"text/csv"}),"portfolio-"+today()+".csv");
+};
+const img=u=>new Promise(ok=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>ok(i);i.onerror=()=>ok(null);setTimeout(()=>ok(null),4000);i.src=u+"?cv=1"});
+$("png").onclick=async()=>{
+  if(!ready())return;
+  const list=H.map(h=>row(h[0])).sort((a,b)=>b.v-a.v);
+  const pics=await Promise.all(list.map(async x=>{for(const u of urls(x.s)){const i=await img(u);if(i)return i}return null}));
+  const cv=document.createElement("canvas"),W=1080;cv.width=W;cv.height=420+list.length*130;
+  const c=cv.getContext("2d");
+  const text=(t,x,y,size,col="#f4f6ff",al="left")=>{c.font="600 "+size+"px system-ui,sans-serif";c.fillStyle=col;c.textAlign=al;c.fillText(t,x,y)};
+  const tone=v=>v<0?"#ff5c74":"#2ee6a6";
+  const inv=list.reduce((a,x)=>a+x.c,0),val=list.reduce((a,x)=>a+x.v,0),g=val-inv;
+  c.fillStyle="#070a13";c.fillRect(0,0,W,cv.height);
+  text("MY PORTFOLIO",60,80,34,"#e9c46a");text(new Date().toLocaleString("en-US"),1020,80,28,"#8b93ad","right");
+  text(usd(val),60,200,96);text(money(g)+" ("+pct(inv?g/inv*100:0)+")",60,270,40,tone(g));
+  text("Invested "+usd(inv),1020,270,34,"#8b93ad","right");
+  list.forEach((x,i)=>{
+    const y=330+i*130;c.fillStyle="#141a2e";c.fillRect(40,y,1000,115);
+    c.fillStyle=color(x.s);c.beginPath();c.arc(108,y+57,38,0,7);c.fill();
+    if(pics[i]){c.save();c.clip();c.fillStyle="#fff";c.fillRect(70,y+19,76,76);c.drawImage(pics[i],70,y+19,76,76);c.restore()}
+    text(x.s,170,y+52,38);text("Avg "+price(x.avg)+"  ·  Now "+price(x.p),170,y+92,26,"#8b93ad");
+    text(usd(x.v),1010,y+52,38,"#f4f6ff","right");text(money(x.g)+" · "+pct(x.g/x.c*100||0),1010,y+92,26,tone(x.g),"right");
+  });
+  cv.toBlob(b=>save(b,"portfolio-"+today()+".png"),"image/png");
+};
+function openForm(sym){
+  editing=sym;const h=H.find(x=>x[0]===sym);
+  $("form").reset();$("err").textContent="";
+  $("title").textContent=h?"Edit "+sym:"Add coin";
+  $("fs").value=h?h[0]:"";$("fs").readOnly=!!h;
+  if(h){$("fq").value=h[1];$("fc").value=h[2]}
+  $("del").hidden=!h;$("dlg").showModal();
+}
+$("add").onclick=()=>openForm(null);
+$("cancel").onclick=()=>$("dlg").close();
+$("rows").onclick=e=>{const b=e.target.closest(".coin");if(b){viewing=b.dataset.s;detail();$("det").showModal()}};
+$("close").onclick=()=>$("det").close();
+$("edit").onclick=()=>{$("det").close();openForm(viewing)};
+$("del").onclick=()=>{if(!confirm("Remove "+editing+"?"))return;H=H.filter(x=>x[0]!==editing);store();$("dlg").close();render()};
+$("form").onsubmit=async e=>{
+  e.preventDefault();
+  const s=$("fs").value.trim().toUpperCase().replace(/USDT$/,"")||"USDT",c=+$("fc").value;let q=+$("fq").value;
+  if(!/^[A-Z0-9]{1,12}$/.test(s))return $("err").textContent="Enter the symbol only, e.g. BNB";
+  if(!editing&&H.some(x=>x[0]===s))return $("err").textContent=s+" is already added. Tap it, then choose Edit.";
+  $("save").disabled=true;
+  try{
+    const t=await get(s);ticks[s]=t;
+    if(!q)q=c/+t.lastPrice;
+    if(!(q>0))throw new Error("Invested amount or quantity must be above 0");
+    H=editing?H.map(x=>x[0]===s?[s,q,c]:x):[...H,[s,q,c]];
+    store();$("dlg").close();render();
+  }catch(x){$("err").textContent=x.message}
+  $("save").disabled=false;
+};
+render();load();
+setInterval(()=>{if(!document.hidden)load()},5000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+</script>
+</body>
+</html>
